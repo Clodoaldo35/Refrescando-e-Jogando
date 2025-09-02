@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team Connect - Jogo da Memória</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+      color: #333;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+    .header {
+      background: linear-gradient(135deg, #ff6b6b, #feca57);
+      padding: 30px;
+      text-align: center;
+      color: white;
+    }
+    .header h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    .header p {
+      font-size: 1.1rem;
+      opacity: 0.9;
+    }
+    .game-area {
+      padding: 40px;
+    }
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding: 20px;
+      background: linear-gradient(135deg, #74b9ff, #0984e3);
+      border-radius: 15px;
+      color: white;
+    }
+    .stat-item {
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 2rem;
+      font-weight: bold;
+      display: block;
+    }
+    .stat-label {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+    .game-board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+      margin-bottom: 30px;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .card {
+      aspect-ratio: 1;
+      background: linear-gradient(135deg, #a29bfe, #6c5ce7);
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+    .card.flipped {
+      background: linear-gradient(135deg, #00cec9, #55a3ff);
+      transform: rotateY(180deg);
+    }
+    .card.matched {
+      background: linear-gradient(135deg, #00b894,#55efc4);
+      transform: scale(0.95);
+      cursor: default;
+    }
+    .card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #fd79a8, #fdcb6e);
+      border-radius: 15px;
+      font-size: 2rem;
+    }
+    .question-section {
+      background: linear-gradient(135deg, #ffecd2, #fcb69f);
+      padding: 25px;
+      border-radius: 15px;
+      margin-top: 30px;
+      text-align: center;
+    }
+    .question-section h3 {
+      color: #2d3436;
+      margin-bottom: 15px;
+      font-size: 1.3rem;
+    }
+    .question {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin: 10px 0;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      font-size: 1.1rem;
+      color: #2d3436;
+    }
+    .controls {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+    .btn {
+      padding: 12px 25px;
+      border: none;
+      border-radius: 25px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      color: white;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(238, 90, 36, 0.4);
+    }
+    .btn-secondary {
+      background: linear-gradient(135deg, #74b9ff, #0984e3);
+      color: white;
+    }
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(116, 185, 255, 0.4);
+    }
+    .celebration {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .celebration-content {
+      background: white;
+      padding: 40px;
+      border-radius: 20px;
+      text-align: center;
+      max-width: 500px;
+      margin: 20px;
+    }
+    .celebration h2 {
+      color: #00b894;
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 768px) {
+      .game-board {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .stats {
+        flex-direction: column;
+        gap: 15px;
+      }
+      .header h1 {
+        font-size: 2rem;
+      }
+      .card {
+        font-size: 2.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🎯 Team Connect</h1>
+      <p>Jogo da Memória para Quebrar o Gelo</p>
+    </div>
+    <div class="game-area">
+      <div class="stats">
+        <div class="stat-item">
+          <span class="stat-value" id="moves">0</span>
+          <span class="stat-label">Jogadas</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="matches">0</span>
+          <span class="stat-label">Pares</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="timer">00:00</span>
+          <span class="stat-label">Tempo</span>
+        </div>
+      </div>
+      <div class="game-board" id="gameBoard"></div>
+      <div class="controls">
+        <button class="btn btn-primary" onclick="resetGame()">🔄 Novo Jogo</button>
+        <button class="btn btn-secondary" onclick="showRandomQuestion()">💬 Pergunta Aleatória</button>
+      </div>
+      <div class="question-section">
+        <h3>💡 Perguntas para Quebrar o Gelo</h3>
+        <div class="question" id="currentQuestion">
+          Clique em "Pergunta Aleatória" para começar uma conversa!
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="celebration" id="celebration">
+    <div class="celebration-content">
+      <h2>🎉 Parabéns!</h2>
+      <p>Você completou o jogo! Agora é hora de conhecer melhor sua equipe com as perguntas.</p>
+      <button class="btn btn-primary" onclick="hideCelebration()">Continuar</button>
+    </div>
+  </div>
+  <script>
+    const emojis = ['🚀', '💡', '🎯', '⭐', '🌟', '🔥'];
+    const questions = [
+      "Que emoji melhor descreve sua manhã?",
+      "Qual habilidade de trabalho você tem orgulho de ter desenvolvido?",
+      "Se você fosse um super-herói no escritório, qual seria seu poder?",
+      "Qual é sua bebida favorita para começar o dia?",
+      "Que música te deixa motivado para trabalhar?",
+      "Qual é o melhor conselho profissional que você já recebeu?",
+      "Se pudesse ter qualquer animal de estimação no escritório, qual seria?",
+      "Qual é sua tradição favorita de fim de semana?",
+      "Que app no ​​seu celular você mais usa (além do trabalho)?",
+      "Se pudesse aprender uma nova habilidade ímpar, qual seria?"
+    ];
+
+    let gameState = {
+      cards: [],
+      flippedCards: [],
+      matches: 0,
+      moves: 0,
+      timer: 0,
+      gameStarted: false,
+      timerInterval: null
+    };
+
+    function shuffle(array) {
+      const newArray = [...array];
+      for (let i = newArray.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+      }
+      return newArray;
+    }
+
+    function initGame() {
+      // Criar pares de cartas
+      const cardPairs = shuffle([...emojis, ...emojis]);
+      gameState.cards = cardPairs.map((emoji, index) => ({
+        id: index,
+        emoji: emoji,
+        flipped: false,
+        matched: false
+      }));
+      renderBoard();
+      resetStats();
+    }
+
+    function renderBoard() {
+      const board = document.getElementById('gameBoard');
+      board.innerHTML = '';
+      gameState.cards.forEach(card => {
+        const cardElement = document.createElement('div');
+        cardElement.className = `card${card.flipped ? ' flipped' : ''}${card.matched ? ' matched' : ''}`;
+        cardElement.onclick = () => flipCard(card.id);
+        if (card.flipped || card.matched) {
+          cardElement.textContent = card.emoji;
+        } else {
+          cardElement.innerHTML = '<div class="card-back">🎲</div>';
+        }
+        board.appendChild(cardElement);
+      });
+    }
+
+    function flipCard(cardId) {
+      if (!gameState.gameStarted) {
+        startTimer();
+        gameState.gameStarted = true;
+      }
+      const card = gameState.cards[cardId];
+      if (card.flipped || card.matched || gameState.flippedCards.length >= 2) {
+        return;
+      }
+      card.flipped = true;
+      gameState.flippedCards.push(card);
+      renderBoard();
+      if (gameState.flippedCards.length === 2) {
+        gameState.moves++;
+        updateStats();
+        setTimeout(() => {
+          checkMatch();
+        }, 1000);
+      }
+    }
+
+    function checkMatch() {
+      const [card1, card2] = gameState.flippedCards;
+      if (card1.emoji === card2.emoji) {
+        card1.matched = true;
+        card2.matched = true;
+        gameState.matches++;
+        if (gameState.matches === emojis.length) {
+          setTimeout(() => {
+            showCelebration();
+            stopTimer();
+          }, 500);
+        }
+      } else {
+        card1.flipped = false;
+        card2.flipped = false;
+      }
+      gameState.flippedCards = [];
+      renderBoard();
+      updateStats();
+    }
+
+    function startTimer() {
+      gameState.timerInterval = setInterval(() => {
+        gameState.timer++;
+        updateTimer();
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (gameState.timerInterval) {
+        clearInterval(gameState.timerInterval);
+        gameState.timerInterval = null;
+      }
+    }
+
+    function updateTimer() {
+      const minutes = Math.floor(gameState.timer / 60);
+      const seconds = gameState.timer % 60;
+      document.getElementById('timer').textContent =
+        `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }
+
+    function updateStats() {
+      document.getElementById('moves').textContent = gameState.moves;
+      document.getElementById('matches').textContent = gameState.matches;
+    }
+
+    function resetStats() {
+      gameState.moves = 0;
+      gameState.matches = 0;
+      gameState.timer = 0;
+      gameState.gameStarted = false;
+      gameState.flippedCards = [];
+      stopTimer();
+      updateStats();
+      updateTimer();
+    }
+
+    function resetGame() {
+      resetStats();
+      initGame();
+    }
+
+    function showRandomQuestion() {
+      const randomQuestion = questions[Math.floor(Math.random() * questions.length)];
+      document.getElementById('currentQuestion').textContent = randomQuestion;
+    }
+
+    function showCelebration() {
+      document.getElementById('celebration').style.display = 'flex';
+    }
+
+    function hideCelebration() {
+      document.getElementById('celebration').style.display = 'none';
+      showRandomQuestion();
+    }
+
+    // Inicializa o jogo
+    initGame();
+  </script>
+  <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97893c7c41bde130',t:'MTc1Njc3NjU2NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('carregando'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'carregando'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
+</body>
+</html>
